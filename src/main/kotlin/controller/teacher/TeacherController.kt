@@ -5,15 +5,11 @@ import com.uniface.dto.StartLessonRequest
 import com.uniface.dto.matrix.MatrixLessonDto
 import com.uniface.entity.Lesson
 import java.time.LocalDateTime
-import java.time.LocalTime
-import java.time.DayOfWeek
 import com.uniface.matrix.service.MatrixService
 import com.uniface.repository.SubjectRepository
 import com.uniface.repository.TeacherRepository
 import com.uniface.repository.TopicRepository
-import com.uniface.repository.UserRepository
 import com.uniface.service.AttendanceService
-import com.uniface.service.FaceService
 import com.uniface.service.TeacherService
 import com.uniface.iris.service.IrisService
 import org.springframework.http.HttpStatus
@@ -24,41 +20,20 @@ import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
-import org.springframework.web.multipart.MultipartFile
 import java.security.Principal
 
 @RestController
 @RequestMapping("/api/v1/teacher")
 class TeacherController(
-    private val faceService: FaceService,
     private val teacherService: TeacherService,
     private val subjectRepository: SubjectRepository,
     private val attendanceService: AttendanceService,
-    private val userRepository: UserRepository,
     private val teacherRepository: TeacherRepository,
     private val matrixService: MatrixService,
     private val topicRepository: TopicRepository,
     private val irisService: IrisService
 ) {
-
-    // Auditoriyani ommaviy rasmga olish (100 kishigacha)
-    @PostMapping("/attendance/bulk")
-    fun takeBulkAttendance(
-        @RequestParam("image") file: MultipartFile,
-        @RequestParam("subjectId") subjectId: Long,
-        @RequestParam("groupId") groupId: Long,
-        @RequestParam("teacherId") teacherId: Long // String o'rniga ID
-    ) = ResponseEntity.ok(faceService.processBulkAttendance(file.bytes, subjectId, groupId, teacherId))
-
-    @PostMapping("/attendance/single")
-    fun takeSingleAttendance(
-        @RequestParam("image") file: MultipartFile,
-        @RequestParam("subjectId") subjectId: Long,
-        @RequestParam("groupId") groupId: Long,
-        @RequestParam("teacherId") teacherId: Long // String o'rniga ID
-    ) = ResponseEntity.ok(faceService.identifyStudent(file.bytes, subjectId, groupId, teacherId))
 
     @GetMapping("/{teacherId}/lessons")
     fun getLessons(@PathVariable teacherId: Long): ResponseEntity<List<Map<String, Any>>> {

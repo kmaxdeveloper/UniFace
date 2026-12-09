@@ -7,7 +7,6 @@ import com.uniface.matrix.service.MatrixService
 import com.uniface.dto.StudentAttendanceStatsDto
 import com.uniface.repository.AttendanceRepository
 import com.uniface.repository.StudentRepository
-import com.uniface.repository.UserRepository
 import com.uniface.service.AttendanceService
 import com.uniface.iris.service.IrisService
 import java.security.Principal
@@ -25,7 +24,6 @@ class StudentController(
     private val attendanceService: AttendanceService,
     private val matrixService: MatrixService,
     private val studentRepository: StudentRepository,
-    private val userRepository: UserRepository,
     private val irisService: IrisService
 ) {
 

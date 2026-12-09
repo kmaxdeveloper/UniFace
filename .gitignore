@@ -19,6 +19,7 @@ out/
 .env
 .gradle/
 *.jar
+uploads/
 
 ### Kotlin ###
 .kotlin

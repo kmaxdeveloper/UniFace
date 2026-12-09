@@ -4,23 +4,31 @@ import com.uniface.config.Loggable
 
 import com.uniface.data.Role
 import com.uniface.dto.TeacherDto
+import com.uniface.entity.Student
 import com.uniface.entity.User
 import com.uniface.dto.UserDto // Controller'dan keladigan ma'lumotlar
 import com.uniface.dto.teacher.TeacherUpdateDto
 import com.uniface.entity.Teacher
-import com.uniface.repository.GroupRepository
+import com.uniface.repository.StudentGroupRepository
+import com.uniface.repository.StudentRepository
 import com.uniface.repository.SubjectRepository
 import com.uniface.repository.TeacherRepository
 import com.uniface.repository.UserRepository
 import jakarta.transaction.Transactional
 import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.stereotype.Service
+import org.springframework.web.multipart.MultipartFile
+import java.nio.file.Files
+import java.nio.file.Paths
+import java.nio.file.StandardCopyOption
 
 @Service
 class UserService(
     private val userRepository: UserRepository,
     private val teacherRepository: TeacherRepository,
     private val subjectRepository: SubjectRepository,
+    private val studentRepository: StudentRepository,
+    private val groupRepository: StudentGroupRepository,
     private val passwordEncoder: PasswordEncoder
 ) {
 
@@ -105,5 +113,69 @@ class UserService(
         return userRepository.save(user)
     }
 
-    // sonya blits
+    @Transactional
+    @Loggable(action = "CREATE_STUDENT", category = "DATABASE")
+    fun registerStudent(
+        studentId: String,
+        fullName: String,
+        groupId: Long,
+        password: String?,
+        image: MultipartFile?
+    ): Student {
+        if (studentRepository.existsById(studentId) || userRepository.existsByUsername(studentId)) {
+            throw IllegalArgumentException("Bu ID bilan talaba allaqachon ro'yxatdan o'tgan!")
+        }
+
+        val group = groupRepository.findById(groupId).orElseThrow {
+            IllegalArgumentException("Guruh topilmadi: ID=$groupId")
+        }
+
+        val savedPhotoPath = if (image != null && !image.isEmpty) {
+            saveStudentPhoto(studentId, image)
+        } else {
+            null
+        }
+
+        val rawPassword = if (password.isNullOrBlank()) "12345" else password
+        val savedUser = userRepository.save(
+            User(
+                fullName = fullName,
+                username = studentId,
+                password = passwordEncoder.encode(rawPassword),
+                role = Role.ROLE_STUDENT
+            )
+        )
+
+        val student = Student(
+            studentId = studentId,
+            fullName = fullName,
+            faceId = "STUDENT_$studentId",
+            group = group,
+            user = savedUser,
+            photoPath = savedPhotoPath
+        )
+
+        return studentRepository.save(student)
+    }
+
+    private fun saveStudentPhoto(studentId: String, image: MultipartFile): String {
+        val uploadDir = Paths.get("uploads", "students")
+        Files.createDirectories(uploadDir)
+
+        val originalExt = image.originalFilename
+            ?.substringAfterLast('.', "")
+            ?.lowercase()
+            ?.takeIf { it in setOf("jpg", "jpeg", "png", "webp") }
+            ?: "jpg"
+
+        val safeStudentId = studentId.replace(Regex("[^a-zA-Z0-9_-]"), "_")
+        val fileName = "${safeStudentId}_${System.currentTimeMillis()}.$originalExt"
+        val targetPath = uploadDir.resolve(fileName)
+
+        image.inputStream.use { input ->
+            Files.copy(input, targetPath, StandardCopyOption.REPLACE_EXISTING)
+        }
+
+        return targetPath.toString().replace("\\", "/")
+    }
 }

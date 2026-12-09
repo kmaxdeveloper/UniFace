@@ -26,14 +26,20 @@ jobs:
             git pull origin master
             
             echo "🏗️ Serverda build jarayoni boshlandi..."
+            mkdir -p uploads
             chmod +x gradlew
-            ./gradlew build -x test
-            
+            ./gradlew bootJar -x test
+
+            if docker compose version >/dev/null 2>&1; then
+              COMPOSE_CMD="docker compose"
+            else
+              COMPOSE_CMD="docker-compose"
+            fi
+
             echo "🛑 Konteynerlar qayta yuklanmoqda..."
-            docker-compose down
-            docker-compose up --build -d
-            
+            $COMPOSE_CMD down
+            $COMPOSE_CMD up --build -d
+
             echo "🧹 Tozalash..."
             docker image prune -f
             echo "✅ Hammasi muvaffaqiyatli yakunlandi!"
-            docker image prune -f

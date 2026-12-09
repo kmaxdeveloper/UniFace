@@ -209,8 +209,15 @@ class AdminService(
 
     fun deleteStudent(id: String) { // ID String ekanligini hisobga oldik
         if (!studentRepository.existsById(id)) throw Exception("Talaba topilmadi!")
-        // DIQQAT: AWS Rekognition'dan ham o'chirish mantiqini keyinchalik FaceService'ga qo'shish kerak
         studentRepository.deleteById(id)
+    }
+
+    fun getStudents(groupId: Long?): List<Student> {
+        return if (groupId != null) {
+            studentRepository.findAllByGroupId(groupId)
+        } else {
+            studentRepository.findAll()
+        }
     }
 
     fun deleteTeacher(id: Long) {

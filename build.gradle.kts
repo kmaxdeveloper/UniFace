@@ -1,5 +1,3 @@
-import org.gradle.kotlin.dsl.testImplementation
-
 plugins {
     //kotlin("jvm") version "2.2.20"
 
@@ -28,11 +26,6 @@ dependencies {
     implementation("com.fasterxml.jackson.module:jackson-module-kotlin")
     implementation("org.jetbrains.kotlin:kotlin-reflect")
 
-    // AWS SDK
-    implementation("software.amazon.awssdk:rekognition:2.20.0")
-    implementation("software.amazon.awssdk:auth:2.20.0")
-    implementation("software.amazon.awssdk:apache-client:2.20.0")
-
     // Database (PostgreSQL) - FAQAT SHU QOLSIN
     implementation("org.postgresql:postgresql")
 
@@ -57,14 +50,9 @@ dependencies {
     implementation("com.google.zxing:javase:3.5.2")
     implementation("org.springframework.boot:spring-boot-starter-websocket")
 
-    testImplementation("org.springframework.boot:spring-boot-starter-test")
     testImplementation("org.springframework.security:spring-security-test")
     testImplementation("io.mockk:mockk:1.13.5")
     testImplementation("org.awaitility:awaitility:4.2.0") // WebSocket kechikishlarini kutish uchun
-    // build.gradle.kts (Kotlin bo'lsa)
-    testImplementation("com.h2database:h2")
-
-    // yoki build.gradle (Groovy bo'lsa)
     testImplementation("com.h2database:h2")
     // Excel (.xlsx) fayllarni o'qish uchun
     implementation("org.apache.poi:poi-ooxml:5.2.3")

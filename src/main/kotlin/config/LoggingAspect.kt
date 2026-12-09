@@ -22,7 +22,6 @@ class LoggingAspect(private val systemLogRepository: SystemLogRepository) {
         val signature = joinPoint.signature as MethodSignature
         val loggable = signature.method.getAnnotation(Loggable::class.java)
         
-        val start = System.currentTimeMillis()
         var status = "SUCCESS"
         var details = ""
 

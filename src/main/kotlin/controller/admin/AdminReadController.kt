@@ -3,7 +3,6 @@ package com.uniface.controller.admin
 import com.uniface.repository.StudentGroupRepository
 import com.uniface.repository.SubjectRepository
 import com.uniface.repository.matrix.FacultyRepository
-import com.uniface.service.FaceService
 import com.uniface.service.UserService
 import com.uniface.service.matrix.AdminService
 import org.springframework.http.ResponseEntity
@@ -17,7 +16,6 @@ import org.springframework.web.bind.annotation.RestController
 @RestController
 @RequestMapping("/api/v1/admin")
 class AdminReadController(
-    private val studentService: FaceService,
     private val userService: UserService,
     private val subjectRepo: SubjectRepository,
     private val groupRepo: StudentGroupRepository,
@@ -35,7 +33,7 @@ class AdminReadController(
 
     @GetMapping("/get-students")
     fun getStudents(@RequestParam(required = false) groupId: Long?) =
-        ResponseEntity.ok(studentService.getStudents(groupId))
+        ResponseEntity.ok(adminService.getStudents(groupId))
 
     @GetMapping("/get-teachers")
     fun getTeachers() = ResponseEntity.ok(userService.getAllTeachers())

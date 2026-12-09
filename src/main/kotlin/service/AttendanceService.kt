@@ -47,7 +47,7 @@ class AttendanceService(
     // --- MAVJUD STATISTIKA METODLARI ---
 
     fun getGroupStats(groupId: Long): AttendanceStatsDto {
-        val group = groupRepository.findById(groupId).orElseThrow { NoSuchElementException("Guruh topilmadi") }
+        groupRepository.findById(groupId).orElseThrow { NoSuchElementException("Guruh topilmadi") }
         val totalStudents = studentRepository.countByGroupId(groupId).toInt()
         val records = attendanceRepository.findByGroupId(groupId)
 
@@ -224,9 +224,8 @@ class AttendanceService(
         val student = studentRepository.findByUserUsername(username)
             ?: throw EntityNotFoundException("Talaba topilmadi")
         
-        // 1. Talaba guruhining barcha o'tilgan darslari (startTime != null)
+        // 1. Talaba guruhining barcha o'tilgan darslari
         val allLessonsHeld = lessonRepository.findAllByGroupsId(student.group?.id ?: 0L)
-            .filter { it.startTime != null }
         
         // 2. Talabaning barcha davomat yozuvlari
         val attendanceRecords = attendanceRepository.findByStudentStudentId(student.studentId)
@@ -244,7 +243,7 @@ class AttendanceService(
             
             val missedTopics = lessons
                 .filter { !attendedLessonIds.contains(it.id) }
-                .map { MissedTopicDto(it.topic?.title ?: "Mavzu ko'rsatilmagan", it.startTime?.format(DateTimeFormatter.ofPattern("dd.MM.yyyy")) ?: "") }
+                .map { MissedTopicDto(it.topic?.title ?: "Mavzu ko'rsatilmagan", it.startTime.format(DateTimeFormatter.ofPattern("dd.MM.yyyy"))) }
 
             val risk = when {
                 percent >= 23.0 -> "DANGER"

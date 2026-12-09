@@ -20,11 +20,6 @@ dependencies {
 
     // 3. Boshqa kutubxonalar
     implementation("com.fasterxml.jackson.module:jackson-module-kotlin")
-    implementation("org.jetbrains.exposed:exposed-core:0.50.0")
-    implementation("org.jetbrains.exposed:exposed-dao:0.50.0")
-    implementation("org.jetbrains.exposed:exposed-jdbc:0.50.0")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.0")
-//    implementation(project(":"))
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.springframework.boot:spring-boot-starter-web")
     testImplementation("org.springframework.boot:spring-boot-starter-test")

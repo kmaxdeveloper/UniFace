@@ -10,9 +10,9 @@ import com.uniface.entity.matrix.Room
 import com.uniface.repository.StudentGroupRepository
 import com.uniface.repository.SubjectRepository
 import com.uniface.repository.matrix.FacultyRepository
-import com.uniface.service.FaceService
 import com.uniface.service.UserService
 import com.uniface.service.matrix.AdminService
+import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
@@ -24,7 +24,6 @@ import org.springframework.web.multipart.MultipartFile
 @RestController
 @RequestMapping("/api/v1/admin")
 class AdminCreateController(
-    private val studentService: FaceService,
     private val userService: UserService,
     private val subjectRepo: SubjectRepository,
     private val groupRepo: StudentGroupRepository,
@@ -40,15 +39,27 @@ class AdminCreateController(
     @PostMapping("/set-faculty")
     fun addFaculties(@RequestBody faculty: Faculty) = ResponseEntity.ok(facultyRepository.save(faculty))
 
-    @PostMapping("/student/register")
+    @PostMapping("/student/register", consumes = [MediaType.MULTIPART_FORM_DATA_VALUE])
     fun registerStudent(
         @RequestParam id: String,
         @RequestParam fullName: String,
         @RequestParam groupId: Long,
-        @RequestParam image: MultipartFile
+        @RequestParam(required = false) password: String?,
+        @RequestParam(required = false) image: MultipartFile?
     ): ResponseEntity<*> = try {
-        ResponseEntity.ok(studentService.registerFace(id, fullName, groupId, image.bytes))
-    } catch (e: Exception) { ResponseEntity.badRequest().body(e.message) }
+        val student = userService.registerStudent(id, fullName, groupId, password, image)
+        ResponseEntity.ok(
+            mapOf(
+                "success" to true,
+                "message" to "Talaba muvaffaqiyatli ro'yxatdan o'tkazildi",
+                "studentId" to student.studentId,
+                "fullName" to student.fullName,
+                "photoPath" to student.photoPath
+            )
+        )
+    } catch (e: Exception) {
+        ResponseEntity.badRequest().body(mapOf("success" to false, "message" to (e.message ?: "Xatolik")))
+    }
 
     @PostMapping("/set-teacher")
     fun addTeacher(@RequestBody dto: TeacherDto) = try {

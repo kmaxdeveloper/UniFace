@@ -25,5 +25,6 @@ class Student(
     var user: User? = null,
 
     var irisPoints: Double = 0.0,
-    var irisLevel: Int = 1
+    var irisLevel: Int = 1,
+    var photoPath: String? = null
 )
