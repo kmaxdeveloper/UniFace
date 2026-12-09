@@ -62,9 +62,8 @@ jobs:
               COMPOSE_CMD="$SUDO docker-compose"
             fi
 
-            echo "🛑 Konteynerlar qayta yuklanmoqda..."
-            $COMPOSE_CMD down
-            $COMPOSE_CMD up --build -d
+            echo "🛑 Faqat backend (app) konteyneri qayta yuklanmoqda (DB tegilmaydi)..."
+            $COMPOSE_CMD up -d --build --no-deps app
 
             echo "🧹 Tozalash..."
             $SUDO docker image prune -f
