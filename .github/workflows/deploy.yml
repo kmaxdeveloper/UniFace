@@ -20,6 +20,7 @@ jobs:
           username: ${{ secrets.SERVER_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           script: |
+            set -e
             cd ~/UniFace || { echo "Papka topilmadi!"; exit 1; }
             
             echo "📥 Kod yangilanmoqda..."
@@ -30,10 +31,16 @@ jobs:
             chmod +x gradlew
             ./gradlew bootJar -x test
 
-            if docker compose version >/dev/null 2>&1; then
-              COMPOSE_CMD="docker compose"
+            if docker info >/dev/null 2>&1; then
+              SUDO=""
             else
-              COMPOSE_CMD="docker-compose"
+              SUDO="sudo"
+            fi
+
+            if $SUDO docker compose version >/dev/null 2>&1; then
+              COMPOSE_CMD="$SUDO docker compose"
+            else
+              COMPOSE_CMD="$SUDO docker-compose"
             fi
 
             echo "🛑 Konteynerlar qayta yuklanmoqda..."
@@ -41,5 +48,5 @@ jobs:
             $COMPOSE_CMD up --build -d
 
             echo "🧹 Tozalash..."
-            docker image prune -f
+            $SUDO docker image prune -f
             echo "✅ Hammasi muvaffaqiyatli yakunlandi!"
