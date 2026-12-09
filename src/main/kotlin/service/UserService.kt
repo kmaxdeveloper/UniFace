@@ -21,6 +21,13 @@ import org.springframework.web.multipart.MultipartFile
 import java.nio.file.Files
 import java.nio.file.Paths
 import java.nio.file.StandardCopyOption
+import java.security.SecureRandom
+
+data class StudentRegistrationResult(
+    val student: Student,
+    val username: String,
+    val rawPassword: String
+)
 
 @Service
 class UserService(
@@ -120,10 +127,31 @@ class UserService(
         fullName: String,
         groupId: Long,
         password: String?,
-        image: MultipartFile?
-    ): Student {
-        if (studentRepository.existsById(studentId) || userRepository.existsByUsername(studentId)) {
+        image: MultipartFile?,
+        username: String? = null
+    ): StudentRegistrationResult {
+        if (studentRepository.existsById(studentId)) {
             throw IllegalArgumentException("Bu ID bilan talaba allaqachon ro'yxatdan o'tgan!")
+        }
+
+        val resolvedUsername = if (!username.isNullOrBlank()) {
+            val clean = username.trim().lowercase()
+            if (userRepository.existsByUsername(clean)) {
+                throw IllegalArgumentException("Bu username band: $clean")
+            }
+            clean
+        } else {
+            generateUniqueStudentUsername(fullName, studentId)
+        }
+
+        val rawPassword = if (!password.isNullOrBlank()) {
+            val trimmed = password.trim()
+            if (trimmed.length > 8) {
+                throw IllegalArgumentException("Parol maksimal 8 ta belgidan iborat bo'lishi kerak!")
+            }
+            trimmed
+        } else {
+            generateStudentPassword(8)
         }
 
         val group = groupRepository.findById(groupId).orElseThrow {
@@ -136,11 +164,10 @@ class UserService(
             null
         }
 
-        val rawPassword = if (password.isNullOrBlank()) "12345" else password
         val savedUser = userRepository.save(
             User(
                 fullName = fullName,
-                username = studentId,
+                username = resolvedUsername,
                 password = passwordEncoder.encode(rawPassword),
                 role = Role.ROLE_STUDENT
             )
@@ -155,7 +182,67 @@ class UserService(
             photoPath = savedPhotoPath
         )
 
-        return studentRepository.save(student)
+        val savedStudent = studentRepository.save(student)
+        return StudentRegistrationResult(savedStudent, resolvedUsername, rawPassword)
+    }
+
+    fun generateUniqueStudentUsername(fullName: String, studentId: String): String {
+        val base = buildBaseUsername(fullName, studentId)
+        if (!userRepository.existsByUsername(base)) return base
+
+        var suffix = 2
+        while (true) {
+            val suffixStr = suffix.toString()
+            val maxBaseLen = (24 - suffixStr.length).coerceAtLeast(1)
+            val candidate = "${base.take(maxBaseLen)}$suffixStr"
+            if (!userRepository.existsByUsername(candidate)) return candidate
+            suffix++
+        }
+    }
+
+    fun generateStudentPassword(length: Int = 8): String {
+        val safeLen = length.coerceIn(1, 8)
+        val chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789"
+        val random = SecureRandom()
+        return buildString(safeLen) {
+            repeat(safeLen) {
+                append(chars[random.nextInt(chars.length)])
+            }
+        }
+    }
+
+    private fun buildBaseUsername(fullName: String, studentId: String): String {
+        val transliterated = transliterateToAscii(fullName)
+            .lowercase()
+            .replace(Regex("['`‘’ʻʼ]"), "")
+        val parts = transliterated
+            .split(Regex("[^a-z0-9]+"))
+            .filter { it.isNotBlank() }
+            .take(2)
+
+        val joined = parts.joinToString("_").take(20).trimEnd('_')
+        if (joined.isNotBlank()) return joined
+
+        val safeId = studentId.lowercase().replace(Regex("[^a-z0-9]"), "").take(16)
+        return if (safeId.isNotBlank()) "st_$safeId" else "student"
+    }
+
+    private fun transliterateToAscii(input: String): String {
+        val map = mapOf(
+            'а' to "a", 'б' to "b", 'в' to "v", 'г' to "g", 'д' to "d",
+            'е' to "e", 'ё' to "yo", 'ж' to "j", 'з' to "z", 'и' to "i",
+            'й' to "y", 'к' to "k", 'л' to "l", 'м' to "m", 'н' to "n",
+            'о' to "o", 'п' to "p", 'р' to "r", 'с' to "s", 'т' to "t",
+            'у' to "u", 'ф' to "f", 'х' to "x", 'ц' to "ts", 'ч' to "ch",
+            'ш' to "sh", 'щ' to "sh", 'ъ' to "", 'ы' to "i", 'ь' to "",
+            'э' to "e", 'ю' to "yu", 'я' to "ya", 'ў' to "o", 'қ' to "q",
+            'ғ' to "g", 'ҳ' to "h"
+        )
+        val sb = StringBuilder(input.length)
+        for (ch in input.lowercase()) {
+            sb.append(map[ch] ?: ch)
+        }
+        return sb.toString()
     }
 
     private fun saveStudentPhoto(studentId: String, image: MultipartFile): String {

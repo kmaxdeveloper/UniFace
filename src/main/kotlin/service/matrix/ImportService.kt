@@ -23,11 +23,13 @@ import com.uniface.repository.StudentRepository
 import com.uniface.repository.SubjectAllocationRepository
 import com.uniface.repository.SubjectRepository
 import com.uniface.repository.TeacherRepository
+import com.uniface.repository.UserRepository
 import com.uniface.repository.matrix.BuildingRepository
 import com.uniface.repository.matrix.DepartmentRepository
 import com.uniface.repository.matrix.FacultyRepository
 import com.uniface.repository.matrix.RoomRepository
 import com.uniface.repository.matrix.TimeslotRepository
+import com.uniface.service.UserService
 import jakarta.transaction.Transactional
 import org.apache.poi.ss.usermodel.WorkbookFactory
 import org.springframework.security.crypto.password.PasswordEncoder
@@ -50,7 +52,9 @@ class ImportService(
     private val subjectAllocationRepository: SubjectAllocationRepository,
     private val lessonRepository: LessonRepository,
     private val timeslotRepository: TimeslotRepository,
-    private val curriculumRepository: CurriculumRepository
+    private val curriculumRepository: CurriculumRepository,
+    private val userRepository: UserRepository,
+    private val userService: UserService
 ) {
 
     // --- 1. FACULTIES ---
@@ -215,11 +219,20 @@ class ImportService(
             val group = groupRepository.findByName(gName) ?: continue
 
             if (studentRepository.findById(sId).isEmpty) {
+                val generatedUsername = userService.generateUniqueStudentUsername(fName, sId)
+                val generatedPassword = userService.generateStudentPassword(8)
+                val savedUser = userRepository.save(User(
+                    fullName = fName,
+                    username = generatedUsername,
+                    password = passwordEncoder.encode(generatedPassword),
+                    role = Role.ROLE_STUDENT
+                ))
                 studentRepository.save(Student(
                     studentId = sId,
                     fullName = fName,
                     faceId = "FACE_$sId",
-                    group = group
+                    group = group,
+                    user = savedUser
                 ))
                 count++
             }

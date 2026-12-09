@@ -44,17 +44,20 @@ class AdminCreateController(
         @RequestParam id: String,
         @RequestParam fullName: String,
         @RequestParam groupId: Long,
+        @RequestParam(required = false) username: String?,
         @RequestParam(required = false) password: String?,
         @RequestParam(required = false) image: MultipartFile?
     ): ResponseEntity<*> = try {
-        val student = userService.registerStudent(id, fullName, groupId, password, image)
+        val result = userService.registerStudent(id, fullName, groupId, password, image, username)
         ResponseEntity.ok(
             mapOf(
                 "success" to true,
                 "message" to "Talaba muvaffaqiyatli ro'yxatdan o'tkazildi",
-                "studentId" to student.studentId,
-                "fullName" to student.fullName,
-                "photoPath" to student.photoPath
+                "studentId" to result.student.studentId,
+                "fullName" to result.student.fullName,
+                "username" to result.username,
+                "password" to result.rawPassword,
+                "photoPath" to result.student.photoPath
             )
         )
     } catch (e: Exception) {
