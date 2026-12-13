@@ -8,6 +8,7 @@ import com.uniface.security.JwtUtils
 import com.uniface.config.Loggable
 import com.uniface.repository.SystemLogRepository
 import com.uniface.repository.UserRepository
+import com.uniface.repository.UserRoleAssignmentRepository
 import org.springframework.security.authentication.AuthenticationManager
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken
 import org.springframework.security.core.userdetails.UsernameNotFoundException
@@ -20,7 +21,8 @@ class AuthService(
     private val userRepository: UserRepository,
     private val studentRepository: StudentRepository,
     private val teacherRepository: TeacherRepository,
-    private val systemLogRepository: SystemLogRepository
+    private val systemLogRepository: SystemLogRepository,
+    private val userRoleAssignmentRepository: UserRoleAssignmentRepository
 ) {
     @Loggable(action = "USER_LOGIN", category = "AUTH")
     fun authenticate(request: LoginRequest): Map<String, Any> {
@@ -33,9 +35,9 @@ class AuthService(
         val user = userRepository.findByUsername(request.username)
             ?: throw UsernameNotFoundException("Foydalanuvchi topilmadi")
 
-        // ✅ MUHIM: Foydalanuvchi rolini List ko'rinishida tayyorlaymiz
-        // Chunki JwtUtils endi ro'yxat kutmoqda: generateToken(username, roles)
-        val userRoles = listOf(user.role.name)
+        // ✅ MUHIM: Foydalanuvchining asosiy roli + UserRoleAssignment rollarini JWT ga joylaymiz
+        val assignedRoles = user.id?.let { userRoleAssignmentRepository.findAllByUserIdAndActiveTrue(it) } ?: emptyList()
+        val userRoles = (listOf(user.role.name) + assignedRoles.map { it.role.name }).distinct()
 
         // 3. Tokenni rollar bilan birga generatsiya qilish
         val token = jwtUtils.generateToken(user.username, userRoles)
@@ -44,6 +46,7 @@ class AuthService(
         val response = mutableMapOf<String, Any>(
             "token" to token,
             "role" to user.role.name,
+            "roles" to userRoles,
             "username" to user.username,
             "userId" to (user.id ?: 0)
         )

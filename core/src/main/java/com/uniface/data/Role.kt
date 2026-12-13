@@ -1,3 +1,14 @@
 package com.uniface.data
 
-enum class Role { ROLE_ADMIN, ROLE_TEACHER , ROLE_STUDENT , ROLE_DECAN }
+enum class Role {
+    ROLE_ADMIN,
+    ROLE_TEACHER,
+    ROLE_STUDENT,
+    ROLE_DECAN,
+    ROLE_HEAD_OF_DEPARTMENT,
+    ROLE_DEAN,
+    ROLE_VICE_DEAN,
+    ROLE_ACADEMIC_AFFAIRS,
+    ROLE_VICE_RECTOR,
+    ROLE_RECTOR
+}
