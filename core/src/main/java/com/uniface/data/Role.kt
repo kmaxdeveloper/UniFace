@@ -1,6 +1,7 @@
 package com.uniface.data
 
 enum class Role {
+    ROLE_SUPER_ADMIN,
     ROLE_ADMIN,
     ROLE_TEACHER,
     ROLE_STUDENT,

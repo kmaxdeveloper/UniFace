@@ -37,6 +37,12 @@ enum class AcademicRole(
     val positionTitle: String,
     val permissions: Set<AcademicPermission>
 ) {
+    SUPER_ADMIN(
+        role = Role.ROLE_SUPER_ADMIN,
+        scopeLevel = ScopeLevel.INSTITUTION,
+        positionTitle = "Super Administrator",
+        permissions = AcademicPermission.entries.toSet()
+    ),
     ADMIN(
         role = Role.ROLE_ADMIN,
         scopeLevel = ScopeLevel.INSTITUTION,

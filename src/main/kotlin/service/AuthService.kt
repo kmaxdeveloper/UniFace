@@ -63,13 +63,31 @@ class AuthService(
                 response["teacherId"] = teacher?.id ?: 0
                 response["fullName"] = teacher?.fullName ?: ""
             }
-            Role.ROLE_ADMIN -> {
+            Role.ROLE_ADMIN, Role.ROLE_SUPER_ADMIN -> {
                 response["adminId"] = user.id ?: 0
-                response["fullName"] = "Administrator"
+                response["fullName"] = user.fullName.ifBlank {
+                    if (user.role == Role.ROLE_SUPER_ADMIN) "Super Administrator" else "Administrator"
+                }
             }
 
-            else -> {
-                response["message"] = "Tizimga kirish cheklangan"
+            Role.ROLE_HEAD_OF_DEPARTMENT,
+            Role.ROLE_DEAN,
+            Role.ROLE_VICE_DEAN,
+            Role.ROLE_DECAN,
+            Role.ROLE_ACADEMIC_AFFAIRS,
+            Role.ROLE_VICE_RECTOR,
+            Role.ROLE_RECTOR -> {
+                response["fullName"] = user.fullName.ifBlank { user.username }
+                response["assignments"] = assignedRoles.map {
+                    mapOf(
+                        "id" to it.id,
+                        "role" to it.role.name,
+                        "tenantId" to it.tenantId,
+                        "facultyId" to it.facultyId,
+                        "departmentId" to it.departmentId,
+                        "positionTitle" to it.positionTitle
+                    )
+                }
             }
         }
 

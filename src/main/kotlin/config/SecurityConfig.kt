@@ -56,9 +56,10 @@ class SecurityConfig(
                 // Qolgan rollar bo'yicha cheklovlar
                 auth.requestMatchers("/api/v1/teacher/mizan/**").hasAnyAuthority("ROLE_TEACHER", "ROLE_ADMIN")
                 auth.requestMatchers("/api/v1/teacher/generate-qr/**").hasAnyAuthority("ROLE_TEACHER", "ROLE_ADMIN")
-                auth.requestMatchers("/api/v1/admin/groups/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_TEACHER")
-                auth.requestMatchers("/api/v1/admin/subjects/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_TEACHER")
-                auth.requestMatchers("/api/v1/admin/**").hasAuthority("ROLE_ADMIN")
+                auth.requestMatchers("/api/v1/super-admin/**").hasAuthority("ROLE_SUPER_ADMIN")
+                auth.requestMatchers("/api/v1/admin/groups/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_SUPER_ADMIN", "ROLE_TEACHER")
+                auth.requestMatchers("/api/v1/admin/subjects/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_SUPER_ADMIN", "ROLE_TEACHER")
+                auth.requestMatchers("/api/v1/admin/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_SUPER_ADMIN")
                 auth.requestMatchers("/api/v1/teacher/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_TEACHER")
                 auth.requestMatchers("/api/v1/face/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_TEACHER")
 

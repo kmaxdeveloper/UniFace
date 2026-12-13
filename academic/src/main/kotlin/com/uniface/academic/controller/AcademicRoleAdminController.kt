@@ -15,7 +15,7 @@ class AcademicRoleAdminController(
 ) {
 
     @PostMapping("/assign")
-    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'ROLE_RECTOR', 'ROLE_VICE_RECTOR')")
+    @PreAuthorize("hasAnyAuthority('ROLE_SUPER_ADMIN', 'ROLE_ADMIN', 'ROLE_RECTOR', 'ROLE_VICE_RECTOR')")
     fun assignRole(
         @RequestBody request: AssignRoleRequest,
         authentication: Authentication
@@ -33,20 +33,20 @@ class AcademicRoleAdminController(
     }
 
     @DeleteMapping("/{assignmentId}")
-    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'ROLE_RECTOR', 'ROLE_VICE_RECTOR')")
+    @PreAuthorize("hasAnyAuthority('ROLE_SUPER_ADMIN', 'ROLE_ADMIN', 'ROLE_RECTOR', 'ROLE_VICE_RECTOR')")
     fun revokeRole(@PathVariable assignmentId: Long): ResponseEntity<Map<String, Any>> {
         roleAssignmentService.revokeRole(assignmentId)
         return ResponseEntity.ok(mapOf("revoked" to true, "assignmentId" to assignmentId))
     }
 
     @GetMapping("/user/{userId}")
-    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'ROLE_RECTOR', 'ROLE_VICE_RECTOR', 'ROLE_ACADEMIC_AFFAIRS')")
+    @PreAuthorize("hasAnyAuthority('ROLE_SUPER_ADMIN', 'ROLE_ADMIN', 'ROLE_RECTOR', 'ROLE_VICE_RECTOR', 'ROLE_ACADEMIC_AFFAIRS')")
     fun getUserRoles(@PathVariable userId: Long): ResponseEntity<List<UserRoleAssignmentResponse>> {
         return ResponseEntity.ok(roleAssignmentService.getUserRoles(userId).map { it.toResponse() })
     }
 
     @GetMapping("/tenant/{tenantId}")
-    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'ROLE_RECTOR', 'ROLE_VICE_RECTOR', 'ROLE_ACADEMIC_AFFAIRS')")
+    @PreAuthorize("hasAnyAuthority('ROLE_SUPER_ADMIN', 'ROLE_ADMIN', 'ROLE_RECTOR', 'ROLE_VICE_RECTOR', 'ROLE_ACADEMIC_AFFAIRS')")
     fun getTenantRoles(@PathVariable tenantId: String): ResponseEntity<List<UserRoleAssignmentResponse>> {
         return ResponseEntity.ok(roleAssignmentService.getTenantRoles(tenantId).map { it.toResponse() })
     }

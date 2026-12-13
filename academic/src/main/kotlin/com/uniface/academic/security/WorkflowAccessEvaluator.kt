@@ -118,9 +118,9 @@ class WorkflowAccessEvaluator(
         assignments: List<UserRoleAssignment>,
         tenantId: String
     ): Boolean {
-        if (user.role == Role.ROLE_ADMIN || user.role == Role.ROLE_RECTOR) return true
+        if (user.role in setOf(Role.ROLE_SUPER_ADMIN, Role.ROLE_ADMIN, Role.ROLE_RECTOR)) return true
         return assignments.any {
-            it.tenantId == tenantId && (it.role == Role.ROLE_ADMIN || it.role == Role.ROLE_RECTOR)
+            it.tenantId == tenantId && it.role in setOf(Role.ROLE_SUPER_ADMIN, Role.ROLE_ADMIN, Role.ROLE_RECTOR)
         }
     }
 
